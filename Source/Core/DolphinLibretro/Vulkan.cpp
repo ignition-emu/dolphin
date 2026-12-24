@@ -466,6 +466,12 @@ bool HandOffXFB(const AbstractTexture* texture)
   return true;
 }
 
+// Ignition runs a core on Vulkan only if its file contains the name HandOffXFB.
+// A Windows build keeps no names besides the exported ones.
+extern "C" RETRO_API void ignition_HandOffXFB(void)
+{
+}
+
 void WaitForPresentation()
 {
   std::unique_lock<std::mutex> lock(chain.mutex);
