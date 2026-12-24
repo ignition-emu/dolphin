@@ -393,6 +393,18 @@ if(ENABLE_LTO)
 
   if(supported)
     set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)
+
+    # GCC 13 before 13.3 can merge two functions that copy structs of the same size but with
+    # different padding, and then copies one of them without the other's padding. That cut the
+    # addresses in JitBlockCache's list of freed code to 32 bits, and the JIT then wrote to them.
+    # https://gcc.gnu.org/bugzilla/show_bug.cgi?id=113359
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND
+       CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 13 AND
+       CMAKE_CXX_COMPILER_VERSION VERSION_LESS 13.3)
+      # In the flags themselves, because mGBA drops what add_compile_options() adds.
+      string(APPEND CMAKE_C_FLAGS " -fno-ipa-icf")
+      string(APPEND CMAKE_CXX_FLAGS " -fno-ipa-icf")
+    endif()
   else()
     message(STATUS "IPO / LTO not supported: <${error}>")
   endif()
